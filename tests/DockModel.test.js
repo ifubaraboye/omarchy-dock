@@ -650,6 +650,19 @@ test("desktopIdForWindow prefers exact id over Name fallback", () => {
   assert.equal(model.desktopIdForWindow("unknown-app", entries), "unknown-app")
 })
 
+test("desktopIdForWindow matches StartupWMClass when desktop id differs", () => {
+  const entries = model.mergeAppEntries(
+    [],
+    [
+      { id: "antigravity-ide.desktop", name: "Antigravity IDE", startupClass: "Antigravity IDE", icon: "antigravity-ide" },
+      { id: "com.anthropic.Claude.desktop", name: "Claude", startupClass: "com.anthropic.Claude", icon: "claude-desktop" },
+    ],
+  )
+  assert.equal(model.desktopIdForWindow("Antigravity IDE", entries), "antigravity-ide")
+  assert.equal(model.desktopIdForWindow("antigravity ide", entries), "antigravity-ide")
+  assert.equal(model.desktopIdForWindow("com.anthropic.Claude", entries), "com.anthropic.Claude")
+})
+
 test("parses the screen mode, defaulting to every output", () => {
   assert.equal(model.parseSettings("{}", {}).screenMode, "all")
   assert.equal(model.parseSettings("", {}).screenMode, "all")
