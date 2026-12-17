@@ -103,8 +103,8 @@ PanelWindow {
     width: 236
     height: menuColumn.implicitHeight + 12
     radius: 10
-    color: Util.alpha(Color.background, 0.94)
-    border.color: Util.alpha(Color.foreground, 0.14)
+    color: Util.alpha(Commons.Color.background, 0.94)
+    border.color: Util.alpha(Commons.Color.foreground, 0.14)
     border.width: 1
 
     Column {
@@ -149,7 +149,7 @@ PanelWindow {
         width: parent.width
         height: 26
         radius: 6
-        color: optionsRowMouse.containsMouse || root.optionsOpen ? Color.accent : "transparent"
+        color: optionsRowMouse.containsMouse || root.optionsOpen ? Commons.Color.accent : "transparent"
 
         Text {
           textFormat: Text.PlainText
@@ -157,7 +157,7 @@ PanelWindow {
           anchors.leftMargin: 30
           anchors.verticalCenter: parent.verticalCenter
           text: strings.t("menu.options")
-          color: optionsRowMouse.containsMouse || root.optionsOpen ? Color.background : Color.foreground
+          color: optionsRowMouse.containsMouse || root.optionsOpen ? Commons.Color.background : Commons.Color.foreground
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -167,7 +167,7 @@ PanelWindow {
           anchors.rightMargin: 10
           anchors.verticalCenter: parent.verticalCenter
           text: "▸"
-          color: optionsRowMouse.containsMouse || root.optionsOpen ? Color.background : Util.alpha(Color.foreground, 0.55)
+          color: optionsRowMouse.containsMouse || root.optionsOpen ? Commons.Color.background : Util.alpha(Commons.Color.foreground, 0.55)
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -211,7 +211,7 @@ PanelWindow {
         width: parent.width
         height: 26
         radius: 6
-        color: positionRowMouse.containsMouse || root.positionOpen ? Color.accent : "transparent"
+        color: positionRowMouse.containsMouse || root.positionOpen ? Commons.Color.accent : "transparent"
 
         Text {
           textFormat: Text.PlainText
@@ -219,7 +219,7 @@ PanelWindow {
           anchors.leftMargin: 30
           anchors.verticalCenter: parent.verticalCenter
           text: strings.t("menu.positionOnScreen")
-          color: positionRowMouse.containsMouse || root.positionOpen ? Color.background : Color.foreground
+          color: positionRowMouse.containsMouse || root.positionOpen ? Commons.Color.background : Commons.Color.foreground
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -229,7 +229,7 @@ PanelWindow {
           anchors.rightMargin: 10
           anchors.verticalCenter: parent.verticalCenter
           text: "▸"
-          color: positionRowMouse.containsMouse || root.positionOpen ? Color.background : Util.alpha(Color.foreground, 0.55)
+          color: positionRowMouse.containsMouse || root.positionOpen ? Commons.Color.background : Util.alpha(Commons.Color.foreground, 0.55)
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
@@ -267,8 +267,8 @@ PanelWindow {
     width: 200
     height: flyColumn.implicitHeight + 12
     radius: 10
-    color: Util.alpha(Color.background, 0.94)
-    border.color: Util.alpha(Color.foreground, 0.14)
+    color: Util.alpha(Commons.Color.background, 0.94)
+    border.color: Util.alpha(Commons.Color.foreground, 0.14)
     border.width: 1
 
     Column {
@@ -320,8 +320,8 @@ PanelWindow {
     width: 160
     height: positionColumn.implicitHeight + 12
     radius: 10
-    color: Util.alpha(Color.background, 0.94)
-    border.color: Util.alpha(Color.foreground, 0.14)
+    color: Util.alpha(Commons.Color.background, 0.94)
+    border.color: Util.alpha(Commons.Color.foreground, 0.14)
     border.width: 1
 
     Column {
@@ -380,7 +380,7 @@ PanelWindow {
     width: parent.width
     height: 26
     radius: 6
-    color: rowMouse.containsMouse ? Color.accent : "transparent"
+    color: rowMouse.containsMouse ? Commons.Color.accent : "transparent"
 
     Text {
       textFormat: Text.PlainText
@@ -389,7 +389,7 @@ PanelWindow {
       anchors.verticalCenter: parent.verticalCenter
       text: "✓"
       visible: row.checked
-      color: rowMouse.containsMouse ? Color.background : Color.foreground
+      color: rowMouse.containsMouse ? Commons.Color.background : Commons.Color.foreground
       font.family: Style.font.family
       font.pixelSize: Style.font.body
     }
@@ -403,8 +403,8 @@ PanelWindow {
       elide: Text.ElideRight
       text: row.label
       color: rowMouse.containsMouse
-        ? Color.background
-        : (row.dimmed ? Util.alpha(Color.foreground, 0.55) : Color.foreground)
+        ? Commons.Color.background
+        : (row.dimmed ? Util.alpha(Commons.Color.foreground, 0.55) : Commons.Color.foreground)
       font.family: Style.font.family
       font.pixelSize: Style.font.body
     }
@@ -432,7 +432,7 @@ PanelWindow {
       anchors.centerIn: parent
       width: parent.width - 20
       height: 1
-      color: Util.alpha(Color.foreground, 0.12)
+      color: Util.alpha(Commons.Color.foreground, 0.12)
     }
   }
 

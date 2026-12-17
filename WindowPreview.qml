@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 
 // A single window card inside the hover preview. Prefer a live compositor
 // capture at the window's native source resolution. The preview card is much
@@ -53,8 +54,8 @@ Item {
     anchors { top: parent.top; left: parent.left; right: parent.right }
     height: 118
     radius: 14
-    color: Util.alpha(Color.background, 0.96)
-    border.color: root.active ? Util.alpha(Color.accent, 0.85) : Util.alpha(Color.foreground, 0.15)
+    color: Util.alpha(Commons.Color.background, 0.96)
+    border.color: root.active ? Util.alpha(Commons.Color.accent, 0.85) : Util.alpha(Commons.Color.foreground, 0.15)
     border.width: root.active ? 2 : 1
 
     Behavior on border.color { ColorAnimation { duration: DockCompat.duration(Style, 150); easing.type: Easing.OutCubic } }
@@ -103,7 +104,7 @@ Item {
         id: iconBackdrop
         anchors.fill: parent
         radius: 9
-        color: Util.alpha(Color.foreground, 0.06)
+        color: Util.alpha(Commons.Color.foreground, 0.06)
       }
 
       Image {
@@ -122,7 +123,7 @@ Item {
           anchors.centerIn: parent
           visible: parent.status !== Image.Ready
           text: "◆"
-          color: Color.foreground
+          color: Commons.Color.foreground
           font.pixelSize: 26
         }
       }
@@ -134,7 +135,7 @@ Item {
       radius: 9
       color: "transparent"
       border.width: 1
-      border.color: Util.alpha(Color.foreground, 0.10)
+      border.color: Util.alpha(Commons.Color.foreground, 0.10)
     }
   }
 
@@ -147,7 +148,7 @@ Item {
     elide: Text.ElideRight
     horizontalAlignment: Text.AlignHCenter
     text: root.windowData && root.windowData.title ? root.windowData.title : ""
-    color: Color.foreground
+    color: Commons.Color.foreground
     font.family: Style.font.family
     font.pixelSize: Style.font.bodySmall
   }

@@ -2294,8 +2294,8 @@ Item {
           width: root.surfaceWidth
           height: root.surfaceHeight
           radius: 18
-          color: Util.alpha(Color.background, 0.50)
-          border.color: Util.alpha(Color.foreground, 0.04)
+          color: Util.alpha(Commons.Color.background, 0.50)
+          border.color: Util.alpha(Commons.Color.foreground, 0.04)
           border.width: 1
           opacity: !root.enabled ? 0 : (root.menuOpen || root.pickerOpen || root.dockHovered ? 1 : 0.96)
 
@@ -2457,7 +2457,7 @@ Item {
                   width: 1
                   height: 36
                   radius: 0.5
-                  color: Util.alpha(Color.foreground, 0.12)
+                  color: Util.alpha(Commons.Color.foreground, 0.12)
                 }
                 Component.onCompleted: {
                   root.registerItem(DockModel.SEPARATOR_ID, separatorItem)
@@ -2569,15 +2569,15 @@ Item {
           width: tooltipText.implicitWidth + 20
           height: 24
           radius: 8
-          color: Util.alpha(Color.background, 0.88)
-          border.color: Util.alpha(Color.foreground, 0.08)
+          color: Util.alpha(Commons.Color.background, 0.88)
+          border.color: Util.alpha(Commons.Color.foreground, 0.08)
           border.width: 1
           Text {
             textFormat: Text.PlainText
             id: tooltipText
             anchors.centerIn: parent
             text: root.tooltipItem ? (root.tooltipItem.name || root.tooltipItem.id) : ""
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -2910,8 +2910,8 @@ Item {
         width: parent.width - 4
         height: parent.height - 4
         radius: root.iconSize * 0.26
-        color: Util.alpha(Color.background, 0.55)
-        border.color: Util.alpha(Color.foreground, 0.18)
+        color: Util.alpha(Commons.Color.background, 0.55)
+        border.color: Util.alpha(Commons.Color.foreground, 0.18)
         border.width: 1
       }
 

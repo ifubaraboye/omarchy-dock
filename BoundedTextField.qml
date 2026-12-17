@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import qs.Commons
+import qs.Commons as Commons
 import "TextFieldBuffer.js" as Buffer
 
 // Single-line text input that never instantiates a native TextInput.
@@ -24,8 +25,8 @@ Item {
   property string text: ""
   property string placeholderText: ""
   property int maximumLength: Buffer.DEFAULT_MAX_LENGTH
-  property color color: Color.foreground
-  property color placeholderColor: Qt.darker(Color.foreground, 1.6)
+  property color color: Commons.Color.foreground
+  property color placeholderColor: Qt.darker(Commons.Color.foreground, 1.6)
   property alias font: content.font
   property int cursor: 0
 

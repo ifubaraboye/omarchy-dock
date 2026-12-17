@@ -461,8 +461,8 @@ PanelWindow {
     width: 760
     height: root.mode === "manage" ? 600 : 540
     radius: 18
-    color: Util.alpha(Color.background, 0.97)
-    border.color: Util.alpha(Color.foreground, 0.18)
+    color: Util.alpha(Commons.Color.background, 0.97)
+    border.color: Util.alpha(Commons.Color.foreground, 0.18)
     border.width: 1
 
     Item {
@@ -488,7 +488,7 @@ PanelWindow {
             height: 48
             anchors.left: parent.left
             radius: 12
-            color: Util.alpha(Color.foreground, 0.07)
+            color: Util.alpha(Commons.Color.foreground, 0.07)
             visible: root.mode === "picker"
 
             Image {
@@ -506,7 +506,7 @@ PanelWindow {
                 anchors.centerIn: parent
                 visible: parent.status !== Image.Ready
                 text: "◆"
-                color: Color.foreground
+                color: Commons.Color.foreground
                 font.pixelSize: 18
               }
             }
@@ -524,7 +524,7 @@ PanelWindow {
               width: parent.width
               text: root.mode === "picker" ? root.currentAppName : strings.t("picker.titleManage")
               elide: Text.ElideRight
-              color: Color.foreground
+              color: Commons.Color.foreground
               font.family: Style.font.family
               font.pixelSize: Style.font.title
               font.bold: true
@@ -536,7 +536,7 @@ PanelWindow {
                 ? strings.t("picker.subtitlePicker")
                 : strings.t("picker.subtitleManage")
               elide: Text.ElideRight
-              color: Qt.darker(Color.foreground, 1.5)
+              color: Qt.darker(Commons.Color.foreground, 1.5)
               font.family: Style.font.family
               font.pixelSize: Style.font.bodySmall
             }
@@ -548,7 +548,7 @@ PanelWindow {
             width: 108
             height: 34
             radius: 8
-            color: backMouse.containsMouse ? Util.alpha(Color.foreground, 0.10) : "transparent"
+            color: backMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.10) : "transparent"
             visible: (root.mode === "picker" && (root.fromManage || root.fromDockMenu)) || (root.mode === "manage" && root.fromDockMenu)
             anchors.right: closeButton.left
             anchors.rightMargin: 12
@@ -560,7 +560,7 @@ PanelWindow {
                 var arrow = strings.isRightToLeft() ? "›" : "‹"
                 return root.fromManage ? strings.t("picker.backAllApps").arg(arrow) : strings.t("picker.backDockMenu").arg(arrow)
               }
-              color: Color.foreground
+              color: Commons.Color.foreground
               font.family: Style.font.family
               font.pixelSize: Style.font.bodySmall
             }
@@ -587,13 +587,13 @@ PanelWindow {
             width: 36
             height: 36
             radius: 10
-            color: closeMouse.containsMouse ? Util.alpha(Color.foreground, 0.10) : "transparent"
+            color: closeMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.10) : "transparent"
 
             Text {
         textFormat: Text.PlainText
               anchors.centerIn: parent
               text: "✕"
-              color: Color.foreground
+              color: Commons.Color.foreground
               font.family: Style.font.family
               font.pixelSize: 18
             }
@@ -612,8 +612,8 @@ PanelWindow {
           width: parent.width
           height: 38
           radius: 10
-          color: Util.alpha(Color.foreground, 0.06)
-          border.color: Util.alpha(Color.foreground, 0.12)
+          color: Util.alpha(Commons.Color.foreground, 0.06)
+          border.color: Util.alpha(Commons.Color.foreground, 0.12)
           border.width: 1
 
           Text {
@@ -622,7 +622,7 @@ PanelWindow {
             anchors.leftMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             text: root.mode === "picker" ? "🔍" : "🔎"
-            color: Qt.darker(Color.foreground, 1.4)
+            color: Qt.darker(Commons.Color.foreground, 1.4)
             font.pixelSize: 14
           }
 
@@ -639,7 +639,7 @@ PanelWindow {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             placeholderText: strings.t("picker.searchPlaceholder")
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             onTextChanged: { root.pasteVisible = false; root.statusText = ""; searchTimer.restart() }
@@ -658,7 +658,7 @@ PanelWindow {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             placeholderText: strings.t("picker.searchAppsPlaceholder")
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.body
             onTextChanged: { root.statusText = ""; appsTimer.restart() }
@@ -673,7 +673,7 @@ PanelWindow {
           width: parent.width
           height: 34
           radius: 10
-          color: Util.alpha(Color.foreground, 0.05)
+          color: Util.alpha(Commons.Color.foreground, 0.05)
           visible: root.pasteVisible && root.mode === "picker"
 
           BoundedTextField {
@@ -685,7 +685,7 @@ PanelWindow {
             anchors.rightMargin: 8
             anchors.verticalCenter: parent.verticalCenter
             placeholderText: strings.t("picker.pasteUrlPlaceholder")
-            color: Color.foreground
+            color: Commons.Color.foreground
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
             maximumLength: 2048
@@ -702,12 +702,12 @@ PanelWindow {
             width: 64
             height: 26
             radius: 8
-            color: pasteApplyMouse.containsMouse ? Util.alpha(Color.accent, 0.85) : Util.alpha(Color.accent, 0.7)
+            color: pasteApplyMouse.containsMouse ? Util.alpha(Commons.Color.accent, 0.85) : Util.alpha(Commons.Color.accent, 0.7)
             Text {
         textFormat: Text.PlainText
               anchors.centerIn: parent
               text: strings.t("picker.apply")
-              color: Color.background
+              color: Commons.Color.background
               font.family: Style.font.family
               font.pixelSize: Style.font.bodySmall
             }
@@ -745,7 +745,7 @@ PanelWindow {
               width: root.gridCell
               height: root.gridCell
               radius: 12
-              color: gridMouse.containsMouse ? Util.alpha(Color.foreground, 0.10) : "transparent"
+              color: gridMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.10) : "transparent"
               Component.onCompleted: root.requestPreview(modelData.lowResPngUrl)
               onModelDataChanged: root.requestPreview(modelData.lowResPngUrl)
 
@@ -759,7 +759,7 @@ PanelWindow {
                   width: 76
                   height: 76
                   radius: 16
-                  color: Util.alpha(Color.foreground, 0.06)
+                  color: Util.alpha(Commons.Color.foreground, 0.06)
 
                   Image {
                     anchors.centerIn: parent
@@ -780,7 +780,7 @@ PanelWindow {
                   text: modelData.appName || "icon"
                   horizontalAlignment: Text.AlignHCenter
                   elide: Text.ElideRight
-                  color: Color.foreground
+                  color: Commons.Color.foreground
                   font.family: Style.font.family
                   font.pixelSize: Style.font.bodySmall
                 }
@@ -800,7 +800,7 @@ PanelWindow {
               anchors.centerIn: parent
               visible: root.results.length === 0 && root.statusText === ""
               text: strings.t("picker.typeToSearch")
-              color: Qt.darker(Color.foreground, 1.5)
+              color: Qt.darker(Commons.Color.foreground, 1.5)
               font.family: Style.font.family
               font.pixelSize: Style.font.body
             }
@@ -821,7 +821,7 @@ PanelWindow {
               width: ListView.view.width
               height: 52
               radius: 10
-              color: rowMouse.containsMouse ? Util.alpha(Color.foreground, 0.08) : (index % 2 === 1 ? Util.alpha(Color.foreground, 0.03) : "transparent")
+              color: rowMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.08) : (index % 2 === 1 ? Util.alpha(Commons.Color.foreground, 0.03) : "transparent")
 
               Image {
                 id: rowIcon
@@ -844,7 +844,7 @@ PanelWindow {
                 anchors.verticalCenter: parent.verticalCenter
                 text: modelData.name
                 elide: Text.ElideRight
-                color: Color.foreground
+                color: Commons.Color.foreground
                 font.family: Style.font.family
                 font.pixelSize: Style.font.body
               }
@@ -859,12 +859,12 @@ PanelWindow {
                   width: 70
                   height: 28
                   radius: 8
-                  color: changeMouse.containsMouse ? Util.alpha(Color.foreground, 0.16) : Util.alpha(Color.foreground, 0.08)
+                  color: changeMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.16) : Util.alpha(Commons.Color.foreground, 0.08)
                   Text {
         textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: strings.t("picker.change")
-                    color: Color.foreground
+                    color: Commons.Color.foreground
                     font.family: Style.font.family
                     font.pixelSize: Style.font.bodySmall
                   }
@@ -881,13 +881,13 @@ PanelWindow {
                   width: 56
                   height: 28
                   radius: 8
-                  color: clearMouse.containsMouse ? Util.alpha(Color.foreground, 0.16) : Util.alpha(Color.foreground, 0.08)
+                  color: clearMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.16) : Util.alpha(Commons.Color.foreground, 0.08)
                   visible: root.appHasCustomIcon(modelData.id)
                   Text {
         textFormat: Text.PlainText
                     anchors.centerIn: parent
                     text: strings.t("picker.clear")
-                    color: Color.foreground
+                    color: Commons.Color.foreground
                     font.family: Style.font.family
                     font.pixelSize: Style.font.bodySmall
                   }
@@ -915,7 +915,7 @@ PanelWindow {
               anchors.centerIn: parent
               visible: root.appRows.length === 0
               text: String(appsField.text).trim() !== "" ? strings.t("picker.noAppsMatch") : strings.t("picker.noAppsFound")
-              color: Qt.darker(Color.foreground, 1.5)
+              color: Qt.darker(Commons.Color.foreground, 1.5)
               font.family: Style.font.family
               font.pixelSize: Style.font.body
             }
@@ -972,7 +972,7 @@ PanelWindow {
             width: parent.width
             text: root.statusText
             elide: Text.ElideRight
-            color: Qt.darker(Color.foreground, 1.5)
+            color: Qt.darker(Commons.Color.foreground, 1.5)
             font.family: Style.font.family
             font.pixelSize: Style.font.bodySmall
           }
@@ -990,9 +990,9 @@ PanelWindow {
     height: 34
     radius: 10
     color: {
-      if (!buttonSelf.enabled || buttonSelf.dimmed) return Util.alpha(Color.foreground, 0.05)
-      if (buttonSelf.accent) return buttonMouse.containsMouse ? Util.alpha(Color.accent, 0.85) : Util.alpha(Color.accent, 0.7)
-      return buttonMouse.containsMouse ? Util.alpha(Color.foreground, 0.16) : Util.alpha(Color.foreground, 0.08)
+      if (!buttonSelf.enabled || buttonSelf.dimmed) return Util.alpha(Commons.Color.foreground, 0.05)
+      if (buttonSelf.accent) return buttonMouse.containsMouse ? Util.alpha(Commons.Color.accent, 0.85) : Util.alpha(Commons.Color.accent, 0.7)
+      return buttonMouse.containsMouse ? Util.alpha(Commons.Color.foreground, 0.16) : Util.alpha(Commons.Color.foreground, 0.08)
     }
     signal clicked()
 
@@ -1000,7 +1000,7 @@ PanelWindow {
         textFormat: Text.PlainText
       anchors.centerIn: parent
       text: buttonSelf.text
-      color: buttonSelf.accent ? Color.background : Color.foreground
+      color: buttonSelf.accent ? Commons.Color.background : Commons.Color.foreground
       font.family: Style.font.family
       font.pixelSize: Style.font.bodySmall
     }

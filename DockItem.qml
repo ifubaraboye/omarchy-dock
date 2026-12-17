@@ -2,6 +2,7 @@ import "DockCompat.js" as DockCompat
 import QtQuick
 import Quickshell
 import qs.Commons
+import qs.Commons as Commons
 import "IconResolver.js" as IconResolver
 
 Item {
@@ -122,7 +123,7 @@ Item {
       anchors.centerIn: parent
       visible: parent.status !== Image.Ready
       text: "◆"
-      color: Color.foreground
+      color: Commons.Color.foreground
       font.pixelSize: root.iconSize * 0.42
     }
   }
@@ -134,7 +135,7 @@ Item {
     width: 4
     height: 4
     radius: 2
-    color: Color.accent
+    color: Commons.Color.accent
     visible: !!root.itemData.running
   }
 

@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs.Commons
+import qs.Commons as Commons
 import "DockModel.js" as DockModel
 
 // macOS-style app switcher HUD. The UI is a mirror image of the dock itself
@@ -120,8 +121,8 @@ PanelWindow {
     width: root.surfaceWidth
     height: root.surfaceHeight
     radius: 22
-    color: Util.alpha(Color.background, 0.88)
-    border.color: Util.alpha(Color.foreground, 0.20)
+    color: Util.alpha(Commons.Color.background, 0.88)
+    border.color: Util.alpha(Commons.Color.foreground, 0.20)
     border.width: 1
     opacity: root.active ? 1 : 0.96
 
@@ -154,7 +155,7 @@ PanelWindow {
             width: root.iconSize + 12
             height: root.iconSize + 12
             radius: 20
-            color: Util.alpha(Color.foreground, 0.10)
+            color: Util.alpha(Commons.Color.foreground, 0.10)
             visible: root.selectedIndex === index
           }
 
@@ -173,7 +174,7 @@ PanelWindow {
               anchors.centerIn: parent
               visible: parent.status !== Image.Ready
               text: "◆"
-              color: Color.foreground
+              color: Commons.Color.foreground
               font.pixelSize: root.iconSize * 0.42
             }
           }
