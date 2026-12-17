@@ -44,6 +44,7 @@ function mergeAppEntries(primary, secondary) {
             var copy = {}
             for (var key in entry) copy[key] = entry[key]
             copy.id = id
+            if (entry.startupClass && !copy.startupClass) copy.startupClass = entry.startupClass
             if (!copy.name) copy.name = copy.displayName || id
             if (!copy.icon) copy.icon = copy.iconName || copy.appIcon || ""
 
@@ -352,6 +353,11 @@ function isWebAppClass(value) {
 // isWebAppClass() so short web-app names (e.g. `X`) cannot hijack ordinary
 // classes such as `firefox` (see issue #19). Returns the normalized raw id
 // when nothing matches, mirroring the previous QML fallback.
+// Resolves a window class/appId to a desktop-entry id. Pass 1 is an exact
+// id match; pass 2 matches StartupWMClass (`startupClass`); pass 3 is the
+// legacy Name-substring fallback, gated on isWebAppClass() so short web-app
+// names (e.g. `X`) cannot hijack ordinary classes such as `firefox` (see
+// issue #19). Returns the normalized raw id when nothing matches.
 function desktopIdForWindow(rawId, entries) {
     var raw = normalizeId(rawId)
     var lower = raw.toLowerCase()
@@ -361,6 +367,12 @@ function desktopIdForWindow(rawId, entries) {
         var entry = list[i] && list[i].entry ? list[i].entry : (list[i] || {})
         var id = normalizeId(entry.id || entry.desktopId)
         if (id && id.toLowerCase() === lower) return id
+    }
+    for (var k = 0; k < list.length; k++) {
+        var wmEntry = list[k] && list[k].entry ? list[k].entry : (list[k] || {})
+        var wmId = normalizeId(wmEntry.id || wmEntry.desktopId)
+        var startupClass = String(wmEntry.startupClass || "").trim().toLowerCase()
+        if (wmId && startupClass && startupClass === lower) return wmId
     }
     if (!isWebAppClass(lower)) return raw
     for (var j = 0; j < list.length; j++) {

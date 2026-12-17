@@ -292,6 +292,11 @@ Item {
   property var nativeIconQueue: []
   property var currentNativeIconJob: null
   property int nativeIconRevision: 0
+  property var diskIconIndex: ({})
+  property var diskIconScanAttempted: ({})
+  property int diskIconRevision: 0
+  property var diskDesktopEntries: []
+  property var diskDesktopScanAttempted: ({})
   // Prefer the helper shipped with this plugin, resolved relative to it so the
   // picker works whatever the plugin directory is called. The ~/.local/bin
   // symlink is optional: relying on it leaves the picker stuck in "Searching"
@@ -551,7 +556,17 @@ Item {
     var raw = String(window.appId || window.desktopId || window.className || window.initialClass || "").replace(/\.desktop$/, "")
     try {
       var resolved = DockModel.desktopIdForWindow(raw, root.appEntries)
-      if (resolved) return resolved
+      if (resolved) {
+        if (raw && resolved === raw && root.appEntries.length > 0) {
+          var matched = DockModel.entryFor(resolved, root.appEntries)
+          if (matched && matched.icon === "application-x-executable" && !root.diskDesktopScanAttempted[raw]) {
+            root.diskDesktopScanAttempted[raw] = true
+            diskDesktopDebounce.restart()
+            diskIconDebounce.restart()
+          }
+        }
+        return resolved
+      }
     } catch (error) {}
     return raw
   }
@@ -640,14 +655,16 @@ Item {
 
     // Omarchy 4.0.3 hands panels a scoped shell facade with appLibrary null.
     // DesktopEntries is also the source that lets Manage Icons show apps
-    // before their first window opens, so always merge it when available.
+    // before their first window opens, so always merge it when available,
+    // followed by a live disk scan of XDG applications dirs in case newly
+    // installed or webapp .desktop files were missed by the in-process cache.
     try {
       var values = DesktopEntries.applications.values || []
-      root.appEntries = DockModel.mergeAppEntries(libraryEntries, values)
+      root.appEntries = DockModel.mergeAppEntries(libraryEntries, values.concat(root.diskDesktopEntries || []))
       root.appLibraryReady = root.appEntries.length > 0
     } catch (error) {
       console.warn("macos.dock: desktop-entry fallback failed", error)
-      root.appEntries = DockModel.mergeAppEntries(libraryEntries, [])
+      root.appEntries = DockModel.mergeAppEntries(libraryEntries, root.diskDesktopEntries || [])
       root.appLibraryReady = root.appEntries.length > 0
     }
     refreshItems()
@@ -1658,8 +1675,9 @@ Item {
     // their model id after the identity/state split).
     var id = typeof item === "string" ? item : item && item.id
     // Touch the revision so the DockItem override binding re-evaluates once a
-    // native icon finishes normalization below.
+    // native icon finishes normalization or a live disk scan completes.
     var nativeRevision = root.nativeIconRevision
+    var diskRevision = root.diskIconRevision
     var customSource = root.customIconSourceFor(id)
     if (customSource) return customSource
     var entry = DockModel.entryFor(id, root.appEntries)
@@ -1670,7 +1688,14 @@ Item {
     // still get their mapped icon; unknown apps use OmaDock's neutral mark.
     if (iconName === "application-x-executable") {
       var mappedName = IconResolver.resolveIcon(entry)
-      if (mappedName === "application-x-executable") return root.defaultIconSource()
+      if (mappedName === "application-x-executable") {
+        if (id && root.appEntries.length > 0 && !root.diskDesktopScanAttempted[id]) {
+          root.diskDesktopScanAttempted[id] = true
+          diskDesktopDebounce.restart()
+          diskIconDebounce.restart()
+        }
+        return root.defaultIconSource()
+      }
     }
     if (root.shell && root.shell.appLibrary && iconName && typeof root.shell.appLibrary.iconSource === "function") {
       var resolved = root.shell.appLibrary.iconSource(iconName)
@@ -1682,19 +1707,129 @@ Item {
         if (resolved && String(resolved).indexOf("application-x-executable") === -1)
           return root.nativeIconSourceFor(resolved)
       }
-      return root.defaultIconSource()
+      return root.resolveThemeOrDiskIcon(fallbackName || iconName)
     }
-    // appLibrary unavailable (Omarchy 4.0.3, see refreshApps()) -- every
-    // caller of this function used to dead-end here and fall back to
-    // whatever placeholder it draws on an empty string (a broken-image
-    // glyph in AltTabPanel, nothing at all in the ghost-drag preview and the
-    // icon picker's override). DockItem's OWN icon rendering never had this
-    // problem because it never went through iconSourceFor for its fallback
-    // path -- it resolves via Quickshell.iconPath() directly, which needs no
-    // shell facade at all. Do the same here instead of giving up.
+    // appLibrary unavailable (panel plugins in Omarchy 4.5+, see refreshApps()) --
+    // Qt's Quickshell.iconPath() cache is frozen at shell startup, so newly
+    // installed apps miss it until restart. Fall back to a live disk scan of
+    // XDG icon dirs so newly installed apps get their icon immediately.
     var themeName = IconResolver.resolveIcon(entry)
-    if (themeName === "application-x-executable") return root.defaultIconSource()
-    return themeName ? Quickshell.iconPath(themeName, true) : ""
+    return root.resolveThemeOrDiskIcon(themeName)
+  }
+
+  function diskIconScanCommand() {
+    return [
+      'dirs="$HOME/.icons $HOME/.local/share/icons";',
+      'IFS=":"; for d in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do dirs="$dirs $d/icons"; done; unset IFS;',
+      '{',
+      '  for base in $dirs; do',
+      '    [ -d "$base" ] && find "$base" \\( -path "*/apps/*" -o -path "*/devices/*" \\) \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null;',
+      '  done;',
+      '  find /usr/share/pixmaps -maxdepth 1 \\( -name "*.svg" -o -name "*.png" \\) 2>/dev/null;',
+      '} | awk \'',
+      '  /\\.svg$/ { rank=0; }',
+      '  /\\.png$/ {',
+      '    if (/\\/(1024x1024|512x512|256x256)\\//) rank=1;',
+      '    else if (/\\/(192x192|128x128|96x96)\\//) rank=2;',
+      '    else if (/\\/(64x64|48x48|32x32)\\//) rank=3;',
+      '    else if (/\\/(24x24|22x22|16x16)\\//) rank=5;',
+      '    else rank=4;',
+      '  }',
+      '  { print rank "\\t" $0; }',
+      '\' | sort -n -k1,1 | cut -f2-'
+    ].join("\n")
+  }
+
+  function parseDiskIconIndex(rawText) {
+    var next = {}
+    var lowerMap = {}
+    var lines = String(rawText || "").split(/\n/)
+    for (var i = 0; i < lines.length; i++) {
+      var path = lines[i].trim()
+      if (!path) continue
+      var slash = path.lastIndexOf("/")
+      var file = slash >= 0 ? path.slice(slash + 1) : path
+      var dot = file.lastIndexOf(".")
+      var name = dot > 0 ? file.slice(0, dot) : file
+      if (!name) continue
+      if (next[name] === undefined) next[name] = path
+      var lower = name.toLowerCase()
+      if (lowerMap[lower] === undefined) lowerMap[lower] = path
+    }
+    for (var k in lowerMap) {
+      if (next[k] === undefined) next[k] = lowerMap[k]
+    }
+    root.diskIconIndex = next
+    root.diskIconRevision++
+  }
+
+  function diskDesktopScanCommand() {
+    var py = [
+      "import os, json, glob",
+      "dirs = [os.path.expanduser('~/.local/share/applications')] + [os.path.join(d, 'applications') for d in os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share').split(':') if d]",
+      "seen, out = set(), []",
+      "for d in dirs:",
+      "    if not os.path.isdir(d): continue",
+      "    for p in sorted(glob.glob(os.path.join(d, '*.desktop'))):",
+      "        did = os.path.basename(p)[:-8]",
+      "        if not did or did in seen: continue",
+      "        seen.add(did)",
+      "        try:",
+      "            in_entry, data = False, {}",
+      "            with open(p, 'r', encoding='utf-8', errors='ignore') as f:",
+      "                for line in f:",
+      "                    s = line.strip()",
+      "                    if not s or s.startswith('#'): continue",
+      "                    if s.startswith('['):",
+      "                        if s == '[Desktop Entry]': in_entry = True; continue",
+      "                        if in_entry: break",
+      "                        continue",
+      "                    if in_entry and '=' in s:",
+      "                        k, v = s.split('=', 1)",
+      "                        k = k.strip()",
+      "                        if k not in data: data[k] = v.strip()",
+      "            if data.get('Type') != 'Application': continue",
+      "            if data.get('Hidden', '').lower() == 'true' or data.get('NoDisplay', '').lower() == 'true': continue",
+      "            out.append({'id': did, 'name': data.get('Name', did), 'icon': data.get('Icon', ''), 'startupClass': data.get('StartupWMClass', '')})",
+      "        except Exception: pass",
+      "print(json.dumps(out))"
+    ].join("\n")
+    return "python3 -c " + Util.shellQuote(py)
+  }
+
+  function parseDiskDesktopEntries(rawText) {
+    try {
+      var parsed = JSON.parse(String(rawText || "[]"))
+      if (!Array.isArray(parsed)) return
+      root.diskDesktopEntries = parsed
+      root.refreshApps()
+    } catch (error) {
+      console.warn("macos.dock: disk desktop scan parse failed", error)
+    }
+  }
+
+  function resolveThemeOrDiskIcon(iconName) {
+    var raw = String(iconName || "").trim()
+    if (!raw || raw === "application-x-executable") return root.defaultIconSource()
+    if (raw.indexOf("file://") === 0 || raw.indexOf("image://") === 0) return raw
+    if (raw.charAt(0) === "/") return Util.fileUrl(raw)
+
+    var stripped = raw.replace(/\.(svg|png|xpm)$/i, "")
+    var candidates = stripped && stripped !== raw ? [raw, stripped] : [raw]
+    for (var i = 0; i < candidates.length; i++) {
+      var themed = Quickshell.iconPath(candidates[i], true)
+      if (themed && String(themed).indexOf("application-x-executable") === -1) return themed
+    }
+    for (var j = 0; j < candidates.length; j++) {
+      var key = candidates[j]
+      var onDisk = root.diskIconIndex[key] || root.diskIconIndex[key.toLowerCase()]
+      if (onDisk) return Util.fileUrl(onDisk)
+    }
+    if (!root.diskIconScanAttempted[raw]) {
+      root.diskIconScanAttempted[raw] = true
+      diskIconDebounce.restart()
+    }
+    return root.defaultIconSource()
   }
 
   function defaultIconSource() {
@@ -1945,13 +2080,55 @@ Item {
     }
   }
 
+  Process {
+    id: diskIconScan
+    command: root.boundedCommand(15, ["bash", "-c", root.diskIconScanCommand()])
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.parseDiskIconIndex(text)
+    }
+  }
+
+  Timer {
+    id: diskIconDebounce
+    interval: 500
+    onTriggered: if (!diskIconScan.running) diskIconScan.running = true
+  }
+
+  Process {
+    id: diskDesktopScan
+    command: root.boundedCommand(15, ["bash", "-c", root.diskDesktopScanCommand()])
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.parseDiskDesktopEntries(text)
+    }
+  }
+
+  Timer {
+    id: diskDesktopDebounce
+    interval: 500
+    onTriggered: if (!diskDesktopScan.running) diskDesktopScan.running = true
+  }
+
   Connections {
     target: root.shell ? root.shell.appLibrary : null
-    function onAppsChanged() { root.refreshApps() }
+    function onAppsChanged() {
+      root.diskIconScanAttempted = ({})
+      root.diskDesktopScanAttempted = ({})
+      diskIconDebounce.restart()
+      diskDesktopDebounce.restart()
+      root.refreshApps()
+    }
   }
   Connections {
     target: DesktopEntries.applications
-    function onValuesChanged() { root.refreshApps() }
+    function onValuesChanged() {
+      root.diskIconScanAttempted = ({})
+      root.diskDesktopScanAttempted = ({})
+      diskIconDebounce.restart()
+      diskDesktopDebounce.restart()
+      root.refreshApps()
+    }
   }
   Connections {
     target: Hyprland
@@ -2010,6 +2187,8 @@ Item {
 
   Component.onCompleted: {
     root.checkDockConflict()
+    if (!diskIconScan.running) diskIconScan.running = true
+    if (!diskDesktopScan.running) diskDesktopScan.running = true
     root.refreshApps()
     root.refreshItems()
     if (!helperResolveProcess.running) helperResolveProcess.running = true
