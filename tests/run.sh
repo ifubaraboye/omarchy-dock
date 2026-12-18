@@ -9,4 +9,5 @@ node --test tests/*.test.js
 node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 tests/DockSubmenu.test.js
 bash tests/helper.test.sh
 bash tests/guard.test.sh
+bash tests/desktop-scan.test.sh
 bash tests/qml-structure.test.sh

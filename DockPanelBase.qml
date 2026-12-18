@@ -1764,20 +1764,36 @@ Item {
   }
 
   function diskDesktopScanCommand() {
+    // .desktop files are user-writable and may be arbitrarily large, and the
+    // scan feeds the shell process, so bound the work (files examined), every
+    // read, every field, and the serialized output. The timeout alone only
+    // stops a hung helper, not one that emits gigabytes before it hangs.
     var py = [
-      "import os, json, glob",
+      "import os, json, glob, heapq, stat",
+      "MAX_FILE = 262144",
+      "MAX_FILES = 4096",
+      "MAX_ENTRIES = 1024",
+      "MAX_FIELD = 512",
+      "MAX_OUT = 1048576",
       "dirs = [os.path.expanduser('~/.local/share/applications')] + [os.path.join(d, 'applications') for d in os.environ.get('XDG_DATA_DIRS', '/usr/local/share:/usr/share').split(':') if d]",
-      "seen, out = set(), []",
+      "seen, out, out_bytes, examined = set(), [], 0, 0",
       "for d in dirs:",
+      "    if examined >= MAX_FILES: break",
       "    if not os.path.isdir(d): continue",
-      "    for p in sorted(glob.glob(os.path.join(d, '*.desktop'))):",
+      "    # nsmallest keeps only the paths that can still be examined, so a huge",
+      "    # applications directory cannot materialize an unbounded glob list.",
+      "    for p in heapq.nsmallest(MAX_FILES - examined, glob.iglob(os.path.join(d, '*.desktop'))):",
+      "        if examined >= MAX_FILES or len(out) >= MAX_ENTRIES or out_bytes >= MAX_OUT: break",
       "        did = os.path.basename(p)[:-8]",
       "        if not did or did in seen: continue",
       "        seen.add(did)",
+      "        examined += 1",
       "        try:",
+      "            st = os.stat(p)",
+      "            if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_FILE: continue",
       "            in_entry, data = False, {}",
       "            with open(p, 'r', encoding='utf-8', errors='ignore') as f:",
-      "                for line in f:",
+      "                for line in f.read(MAX_FILE).splitlines():",
       "                    s = line.strip()",
       "                    if not s or s.startswith('#'): continue",
       "                    if s.startswith('['):",
@@ -1787,10 +1803,14 @@ Item {
       "                    if in_entry and '=' in s:",
       "                        k, v = s.split('=', 1)",
       "                        k = k.strip()",
-      "                        if k not in data: data[k] = v.strip()",
+      "                        if k not in data: data[k] = v.strip()[:MAX_FIELD]",
       "            if data.get('Type') != 'Application': continue",
       "            if data.get('Hidden', '').lower() == 'true' or data.get('NoDisplay', '').lower() == 'true': continue",
-      "            out.append({'id': did, 'name': data.get('Name', did), 'icon': data.get('Icon', ''), 'startupClass': data.get('StartupWMClass', '')})",
+      "            entry = {'id': did[:MAX_FIELD], 'name': data.get('Name', did)[:MAX_FIELD], 'icon': data.get('Icon', '')[:MAX_FIELD], 'startupClass': data.get('StartupWMClass', '')[:MAX_FIELD]}",
+      "            enc = json.dumps(entry)",
+      "            if out_bytes + len(enc) + 2 > MAX_OUT: break",
+      "            out.append(entry)",
+      "            out_bytes += len(enc) + 2",
       "        except Exception: pass",
       "print(json.dumps(out))"
     ].join("\n")
@@ -1798,10 +1818,30 @@ Item {
   }
 
   function parseDiskDesktopEntries(rawText) {
+    // Defense in depth for the scanner above: never turn an unexpectedly
+    // large or malformed collector payload into unbounded parsed state.
+    var text = String(rawText || "[]")
+    if (text.length > 2097152) {
+      console.warn("macos.dock: disk desktop scan output too large, ignoring")
+      return
+    }
     try {
-      var parsed = JSON.parse(String(rawText || "[]"))
+      var parsed = JSON.parse(text)
       if (!Array.isArray(parsed)) return
-      root.diskDesktopEntries = parsed
+      var entries = []
+      for (var i = 0; i < parsed.length && entries.length < 1024; i++) {
+        var item = parsed[i]
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue
+        var id = String(item.id || "").slice(0, 512)
+        if (!id) continue
+        entries.push({
+          id: id,
+          name: String(item.name || id).slice(0, 512),
+          icon: String(item.icon || "").slice(0, 512),
+          startupClass: String(item.startupClass || "").slice(0, 512)
+        })
+      }
+      root.diskDesktopEntries = entries
       root.refreshApps()
     } catch (error) {
       console.warn("macos.dock: disk desktop scan parse failed", error)
@@ -2097,7 +2137,9 @@ Item {
 
   Process {
     id: diskDesktopScan
-    command: root.boundedCommand(15, ["bash", "-c", root.diskDesktopScanCommand()])
+    // The scanner caps its own output; head(1) is a hard ceiling in case that
+    // cap regresses, so StdioCollector can never buffer more than 2 MiB.
+    command: root.boundedCommand(15, ["bash", "-c", root.diskDesktopScanCommand() + " | head -c 2097152"])
     stdout: StdioCollector {
       waitForEnd: true
       onStreamFinished: root.parseDiskDesktopEntries(text)
